@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 🎂</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+overflow:hidden;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#ff9a9e,#fad0c4,#a18cd1,#fbc2eb);
+background-size:400% 400%;
+animation:bg 10s infinite alternate;
+}
+
+@keyframes bg{
+0%{background-position:left;}
+100%{background-position:right;}
+}
+
+.container{
+text-align:center;
+z-index:10;
+color:white;
+}
+
+h1{
+font-size:55px;
+text-shadow:0 0 15px white;
+margin-bottom:20px;
+}
+
+.message{
+font-size:24px;
+min-height:40px;
+margin-top:20px;
+font-weight:bold;
+}
+
+.gift{
+width:150px;
+height:150px;
+margin:auto;
+cursor:pointer;
+position:relative;
+transition:.5s;
+}
+
+.box{
+position:absolute;
+bottom:0;
+width:150px;
+height:110px;
+background:#ff4b6e;
+border-radius:10px;
+}
+
+.lid{
+position:absolute;
+top:20px;
+width:160px;
+left:-5px;
+height:35px;
+background:#ff7096;
+border-radius:10px;
+transition:.7s;
+transform-origin:left;
+}
+
+.ribbonV{
+position:absolute;
+width:22px;
+height:150px;
+background:gold;
+left:64px;
+}
+
+.ribbonH{
+position:absolute;
+width:160px;
+height:20px;
+background:gold;
+top:65px;
+left:-5px;
+}
+
+.open .lid{
+transform:rotate(-140deg);
+}
+
+.hidden{
+display:none;
+}
+
+.cake{
+margin-top:30px;
+font-size:80px;
+animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+50%{transform:translateY(-10px);}
+}
+
+.balloon{
+position:absolute;
+bottom:-150px;
+font-size:45px;
+animation:float linear infinite;
+}
+
+@keyframes float{
+0%{
+transform:translateY(0);
+}
+100%{
+transform:translateY(-120vh);
+}
+}
+
+canvas{
+position:fixed;
+left:0;
+top:0;
+pointer-events:none;
+}
+
+.sparkle{
+position:absolute;
+width:5px;
+height:5px;
+background:white;
+border-radius:50%;
+animation:spark 2s infinite;
+}
+
+@keyframes spark{
+0%{opacity:0;}
+50%{opacity:1;}
+100%{opacity:0;}
+}
+
+@media(max-width:600px){
+
+h1{
+font-size:36px;
+}
+
+.message{
+font-size:18px;
+}
+
+.gift{
+transform:scale(.8);
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+
+<h1>🎉 Happy Birthday Rimi! 🎉</h1>
+
+<div class="gift" onclick="openGift(this)">
+<div class="lid"></div>
+<div class="box"></div>
+<div class="ribbonV"></div>
+<div class="ribbonH"></div>
+</div>
+
+<div class="cake hidden">🎂</div>
+
+<div class="message"></div>
+
+</div>
+
+<script>
+
+// Floating balloons
+
+for(let i=0;i<20;i++){
+
+let b=document.createElement("div");
+
+b.className="balloon";
+
+b.innerHTML=["🎈","🎈","🎈"][Math.floor(Math.random()*3)];
+
+b.style.left=Math.random()*100+"vw";
+
+b.style.animationDuration=6+Math.random()*6+"s";
+
+b.style.fontSize=30+Math.random()*40+"px";
+
+document.body.appendChild(b);
+
+}
+
+// Sparkles
+
+for(let i=0;i<120;i++){
+
+let s=document.createElement("div");
+
+s.className="sparkle";
+
+s.style.left=Math.random()*100+"vw";
+
+s.style.top=Math.random()*100+"vh";
+
+s.style.animationDelay=Math.random()*2+"s";
+
+document.body.appendChild(s);
+
+}
+
+// Gift
+
+function openGift(g){
+
+g.classList.add("open");
+
+document.querySelector(".cake").classList.remove("hidden");
+
+typeWriter();
+
+fireworks();
+
+}
+
+// Typewriter
+
+const txt="🎂 Wishing You Endless Happiness, Good Health, Success and Lots of Love! Have the Most Wonderful Birthday Ever! ❤️";
+
+let i=0;
+
+function typeWriter(){
+
+if(i<txt.length){
+
+document.querySelector(".message").innerHTML+=txt.charAt(i);
+
+i++;
+
+setTimeout(typeWriter,45);
+
+}
+
+}
+
+// Confetti
+
+const canvas=document.getElementById("confetti");
+
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+
+canvas.height=innerHeight;
+
+let pieces=[];
+
+for(let i=0;i<300;i++){
+
+pieces.push({
+
+x:Math.random()*canvas.width,
+
+y:Math.random()*canvas.height,
+
+r:Math.random()*8+3,
+
+d:Math.random()*300,
+
+color:`hsl(${Math.random()*360},100%,60%)`
+
+});
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+pieces.forEach(p=>{
+
+ctx.beginPath();
+
+ctx.fillStyle=p.color;
+
+ctx.fillRect(p.x,p.y,p.r,p.r);
+
+});
+
+update();
+
+requestAnimationFrame(draw);
+
+}
+
+let angle=0;
+
+function update(){
+
+angle+=0.01;
+
+pieces.forEach((p,i)=>{
+
+p.y+=Math.cos(angle+p.d)+2;
+
+p.x+=Math.sin(angle);
+
+if(p.y>canvas.height){
+
+pieces[i].y=-10;
+
+pieces[i].x=Math.random()*canvas.width;
+
+}
+
+});
+
+}
+
+draw();
+
+// Fireworks
+
+function fireworks(){
+
+for(let k=0;k<25;k++){
+
+setTimeout(()=>{
+
+let x=Math.random()*innerWidth;
+
+let y=Math.random()*innerHeight/2;
+
+for(let i=0;i<50;i++){
+
+let p=document.createElement("div");
+
+p.style.position="absolute";
+
+p.style.left=x+"px";
+
+p.style.top=y+"px";
+
+p.style.width="6px";
+
+p.style.height="6px";
+
+p.style.borderRadius="50%";
+
+p.style.background=`hsl(${Math.random()*360},100%,60%)`;
+
+document.body.appendChild(p);
+
+let a=Math.random()*6.28;
+
+let d=80+Math.random()*100;
+
+p.animate([
+
+{transform:"translate(0,0)",opacity:1},
+
+{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}
+
+],{
+
+duration:1200
+
+});
+
+setTimeout(()=>p.remove(),1200);
+
+}
+
+},k*300);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
